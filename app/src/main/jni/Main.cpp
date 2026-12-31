@@ -85,5 +85,5 @@ void *hack_thread(void*){
 }
 
 __attribute__((constructor)) void lib_main(){
-    pthread_t ptid; pthread_create(&ptid,nullptr,hack_thread,nullptr);
+    // pthread_t ptid; pthread_create(&ptid,nullptr,hack_thread,nullptr); // TES: thread dimatiin dulu
 }
