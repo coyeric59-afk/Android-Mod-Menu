@@ -9,7 +9,7 @@
 #include <cstdio>
 #include "Includes/Logger.h"
 #include "Includes/obfuscate.h"
-#include "Menu/Menu.h"
+#include "Menu/Menu.hpp"
 #include "Menu/Jni.hpp"
 #include "Includes/Macros.h"
 
