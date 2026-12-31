@@ -98,10 +98,11 @@ public class Launcher extends Service {
                 });
                 isi.addView(sb);
             }else if(sisa.startsWith("Spinner_")){
-                String[] bag=sisa.substring(8).split("_");
-                final String nama=bag[0];
-                final String[] item=new String[Math.max(0,bag.length-1)];
-                System.arraycopy(bag,1,item,0,item.length);
+                String rest=sisa.substring(8);
+                int us2=rest.indexOf('_');
+                final String nama=us2>=0?rest.substring(0,us2):rest;
+                String daftar=us2>=0?rest.substring(us2+1):"";
+                final String[] item=daftar.contains(",")?daftar.split(","):daftar.split("_");
                 TextView t=new TextView(this);
                 t.setText(nama); t.setTextColor(Color.WHITE); t.setTextSize(16);
                 isi.addView(t);
