@@ -18,19 +18,80 @@
 #include "Includes/Macros.h"
 #include "dobby.h"
 
-bool buffTim=false, buffDiri=false;
-int efekPilihan=5;      // index ke EFEK, default 33 HP Regen
-int levelEfek=3;
-const int EFEK[]={11,12,13,14,15,33,34,35,37,42,68,69,88};
+bool aktifEfek=false;
+int jalurEfek=0; //0 musuh,1 tim
+int waktuEfek=0;
+bool pilihMusuh[23]={};
+bool pilihTim[32]={};
+const int ID_MUSUH[]={0,1,2,3,4,5,6,7,8,9,19,26,27,28,29,30,31,65,66,73,74,78,86};
+const int LVL_MUSUH[]={4,4,3,4,4,4,4,4,4,3,3,3,3,3,3,3,3,3,6,3,3,3,3};
+const int ID_TIM[]={10,11,12,13,14,15,16,18,20,21,22,23,24,25,33,34,35,37,38,40,42,43,44,45,46,47,68,69,71,72,87,88};
+const int LVL_TIM[]={4,4,3,4,4,4,4,3,3,3,3,3,3,3,3,4,3,3,0,3,3,0,0,0,0,0,3,3,0,0,0,3};
 
 jobjectArray GetFeatureList(JNIEnv *env, jobject context) {
     jobjectArray ret;
     const char *features[] = {
-            OBFUSCATE("Category_Buff Efek"),
-            OBFUSCATE("Toggle_Buff Satu Tim"),
-            OBFUSCATE("Toggle_Buff Diri Sendiri"),
-            OBFUSCATE("Spinner_Pilih Efek_11 DefenseUp,12 SpeedUp,13 EvasionUp,14 CriticalUp,15 Efek15,33 HP Regen,34 Cooldown Halve,35 Revive Once,37 Efek37,42 CP Regen,68 Efek68,69 Efek69,88 Damage Nullification"),
-            OBFUSCATE("SeekBar_Level Efek_0_5"),
+            OBFUSCATE("Category_Tambah Efek"),
+            OBFUSCATE("Toggle_Aktifkan Tambah Efek"),
+            OBFUSCATE("Spinner_Jalur_Ke Musuh (Debuff),Ke Tim (Buff)"),
+            OBFUSCATE("Category_Debuff Musuh"),
+            OBFUSCATE("Toggle_0 Confusion"),
+            OBFUSCATE("Toggle_1 Paralysis"),
+            OBFUSCATE("Toggle_2 Blind/Darkness"),
+            OBFUSCATE("Toggle_3 Poison"),
+            OBFUSCATE("Toggle_4 Seal/SkillBind"),
+            OBFUSCATE("Toggle_5 AttackDown"),
+            OBFUSCATE("Toggle_6 DefenseDown"),
+            OBFUSCATE("Toggle_7 Slowed"),
+            OBFUSCATE("Toggle_8 EvasionDown?"),
+            OBFUSCATE("Toggle_9 CriticalDown?"),
+            OBFUSCATE("Toggle_19 DamageOverTime"),
+            OBFUSCATE("Toggle_26 ResistanceDown 1"),
+            OBFUSCATE("Toggle_27 ResistanceDown 2"),
+            OBFUSCATE("Toggle_28 ResistanceDown 3"),
+            OBFUSCATE("Toggle_29 ResistanceDown 4"),
+            OBFUSCATE("Toggle_30 ResistanceDown 5"),
+            OBFUSCATE("Toggle_31 ResistanceDown 6"),
+            OBFUSCATE("Toggle_65 ???"),
+            OBFUSCATE("Toggle_66 ???"),
+            OBFUSCATE("Toggle_73 ???"),
+            OBFUSCATE("Toggle_74 ???"),
+            OBFUSCATE("Toggle_78 ???"),
+            OBFUSCATE("Toggle_86 ???"),
+            OBFUSCATE("Category_Buff Tim"),
+            OBFUSCATE("Toggle_10 AttackUp"),
+            OBFUSCATE("Toggle_11 DefenseUp"),
+            OBFUSCATE("Toggle_12 SpeedUp"),
+            OBFUSCATE("Toggle_13 EvasionUp"),
+            OBFUSCATE("Toggle_14 CriticalUp"),
+            OBFUSCATE("Toggle_15 ??? (AccuracyUp?)"),
+            OBFUSCATE("Toggle_16 Status Immunity"),
+            OBFUSCATE("Toggle_18 ??? (Invincible?)"),
+            OBFUSCATE("Toggle_20 ResistanceUp 1"),
+            OBFUSCATE("Toggle_21 ResistanceUp 2"),
+            OBFUSCATE("Toggle_22 ResistanceUp 3"),
+            OBFUSCATE("Toggle_23 ResistanceUp 4"),
+            OBFUSCATE("Toggle_24 ResistanceUp 5"),
+            OBFUSCATE("Toggle_25 ResistanceUp 6"),
+            OBFUSCATE("Toggle_33 HP Regen"),
+            OBFUSCATE("Toggle_34 Cooldown Halve"),
+            OBFUSCATE("Toggle_35 Revive Once"),
+            OBFUSCATE("Toggle_37 ???"),
+            OBFUSCATE("Toggle_38 ???"),
+            OBFUSCATE("Toggle_40 ???"),
+            OBFUSCATE("Toggle_42 CP Regen"),
+            OBFUSCATE("Toggle_43 EX ResistanceUp 1"),
+            OBFUSCATE("Toggle_44 EX ResistanceUp 2"),
+            OBFUSCATE("Toggle_45 EX ResistanceUp 3"),
+            OBFUSCATE("Toggle_46 EX ResistanceUp 4"),
+            OBFUSCATE("Toggle_47 EX ResistanceUp 5"),
+            OBFUSCATE("Toggle_68 ???"),
+            OBFUSCATE("Toggle_69 ???"),
+            OBFUSCATE("Toggle_71 ???"),
+            OBFUSCATE("Toggle_72 ???"),
+            OBFUSCATE("Toggle_87 ???"),
+            OBFUSCATE("Toggle_88 Damage Nullification"),
+            OBFUSCATE("SeekBar_Waktu Efek (detik)_0_120"),
     };
     int Total_Feature = (sizeof features / sizeof features[0]);
     ret = (jobjectArray) env->NewObjectArray(Total_Feature, env->FindClass(OBFUSCATE("java/lang/String")), env->NewStringUTF(""));
@@ -40,43 +101,45 @@ jobjectArray GetFeatureList(JNIEnv *env, jobject context) {
 }
 
 #define targetLibName OBFUSCATE("libil2cpp.so")
-
 typedef void* (*il2cpp_string_new_t)(const char*);
 static il2cpp_string_new_t il2cpp_string_new=nullptr;
 
 void* (*old_GetN17SkillParam)(void* thiz);
 void* GetN17SkillParam(void* thiz){
     void* param=old_GetN17SkillParam(thiz);
-    if(param && il2cpp_string_new && (buffTim||buffDiri)){
-        std::string efek=std::to_string(EFEK[efekPilihan]);
-        std::string lvl=std::to_string(levelEfek);
-        if(buffTim){
-            *(void**)((char*)param+0x50)=il2cpp_string_new(efek.c_str());
-            *(int*)((char*)param+0x58)=levelEfek;
+    if(param && il2cpp_string_new && aktifEfek){
+        std::string efek,lvl;
+        const int* ids = jalurEfek==0?ID_MUSUH:ID_TIM;
+        const int* lvls = jalurEfek==0?LVL_MUSUH:LVL_TIM;
+        bool* pilih = jalurEfek==0?pilihMusuh:pilihTim;
+        int n = jalurEfek==0?23:32;
+        for(int i=0;i<n;i++) if(pilih[i]){
+            if(!efek.empty()){ efek+=","; lvl+=","; }
+            efek+=std::to_string(ids[i]); lvl+=std::to_string(lvls[i]);
         }
-        if(buffDiri){
-            *(void**)((char*)param+0x60)=il2cpp_string_new(efek.c_str());
-            *(void**)((char*)param+0x68)=il2cpp_string_new(lvl.c_str());
+        if(!efek.empty()){
+            // sama kayak script GG: efek +0x30, level +0x38, saklar +0xA0/+0xA4
+            *(void**)((char*)param+0x30)=il2cpp_string_new(efek.c_str());
+            *(void**)((char*)param+0x38)=il2cpp_string_new(lvl.c_str());
+            *(int*)((char*)param+0xA0)= jalurEfek==1?1:2;
+            *(int*)((char*)param+0xA4)= jalurEfek==1?2:1;
+            LOGI(OBFUSCATE("jalur %d efek %s lvl %s"),jalurEfek,efek.c_str(),lvl.c_str());
         }
-        LOGI(OBFUSCATE("efek %s lvl %s"),efek.c_str(),lvl.c_str());
     }
     return param;
 }
 
 void Changes(JNIEnv *env, jclass clazz, jobject obj, jint featNum, jstring featName, jint value, jlong Lvalue, jboolean boolean, jstring text) {
-    switch (featNum) {
-        case 0: buffTim=boolean; break;
-        case 1: buffDiri=boolean; break;
-        case 2: efekPilihan=value; break;
-        case 3: levelEfek=value; break;
-        default: break;
-    }
+    // TANPA restore: matiin toggle tidak mengembalikan apa pun
+    if(featNum==0) aktifEfek=boolean;
+    else if(featNum==1) jalurEfek=value;
+    else if(featNum>=2 && featNum<2+23) pilihMusuh[featNum-2]=boolean;
+    else if(featNum>=2+23 && featNum<2+23+32) pilihTim[featNum-2-23]=boolean;
+    else if(featNum==2+23+32) waktuEfek=value;
 }
 
 void hack_thread() {
-    while (!isLibraryLoaded(targetLibName)) {
-        sleep(1);
-    }
+    while (!isLibraryLoaded(targetLibName)) sleep(1);
 #if defined(__aarch64__)
     void* handle=dlopen(targetLibName,RTLD_NOW);
     if(handle) il2cpp_string_new=(il2cpp_string_new_t)dlsym(handle,OBFUSCATE("il2cpp_string_new"));
@@ -87,6 +150,5 @@ void hack_thread() {
 
 __attribute__((constructor))
 void lib_main() {
-    // TES: thread dimatiin dulu
-    // std::thread(hack_thread).detach();
+    std::thread(hack_thread).detach();
 }
