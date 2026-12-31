@@ -117,6 +117,17 @@ public class Launcher extends Service {
                     public void onNothingSelected(AdapterView<?> parent){}
                 });
                 isi.addView(sp);
+            }else if(sisa.startsWith("Input_")){
+                final String nama=sisa.substring(6);
+                TextView t=new TextView(this); t.setText(nama); t.setTextColor(Color.WHITE); t.setTextSize(16); isi.addView(t);
+                final EditText et=new EditText(this); et.setText("10181"); et.setTextColor(Color.WHITE);
+                et.setInputType(android.text.InputType.TYPE_CLASS_NUMBER); isi.addView(et);
+                Button b=new Button(this); b.setText("SET "+nama);
+                b.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){
+                    kirim(fnum,nama,0,true,et.getText().toString());
+                    Toast.makeText(Launcher.this,nama+": "+et.getText().toString(),Toast.LENGTH_SHORT).show();
+                }});
+                isi.addView(b);
             }else if(sisa.startsWith("Button_")){
                 final String nama=sisa.substring(7);
                 Button b=new Button(this); b.setText(nama);
@@ -131,13 +142,13 @@ public class Launcher extends Service {
         Button tutup=new Button(this); tutup.setText("TUTUP MENU");
         tutup.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){ sembunyiPanel(); }});
         panel.addView(tutup);
-        pPanel=new WindowManager.LayoutParams(750,1000,tipeOverlay(),WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);
+        pPanel=new WindowManager.LayoutParams(750,1000,tipeOverlay(),0,PixelFormat.TRANSLUCENT);
         pPanel.gravity=Gravity.TOP|Gravity.LEFT; pPanel.x=10; pPanel.y=120;
         ikon=new Button(this); ikon.setText("MOD");
         ikon.setOnClickListener(new View.OnClickListener(){ public void onClick(View v){
             if(panelTampil) sembunyiPanel(); else tampilPanel();
         }});
-        pIkon=new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT,tipeOverlay(),WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);
+        pIkon=new WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT,WindowManager.LayoutParams.WRAP_CONTENT,tipeOverlay(),0,PixelFormat.TRANSLUCENT);
         pIkon.gravity=Gravity.TOP|Gravity.LEFT; pIkon.x=10; pIkon.y=120;
         wm.addView(ikon,pIkon);
     }
