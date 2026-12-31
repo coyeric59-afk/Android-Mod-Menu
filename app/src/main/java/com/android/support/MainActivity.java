@@ -33,7 +33,9 @@ public class MainActivity extends Activity {
             public void onClick(View v){
                 try{
                     tv.setText("Izin overlay: "+Settings.canDrawOverlays(MainActivity.this)+"\nMenjalankan service...");
-                    startService(new Intent(MainActivity.this, FloatingModMenuService.class));
+                    Intent si=new Intent();
+                    si.setClassName(getPackageName(), "com.android.support.Launcher");
+                    startService(si);
                     tv.setText("SERVICE JALAN, liat ada icon melayang nggak");
                 }catch(Throwable e){
                     StringWriter sw=new StringWriter();
