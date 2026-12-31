@@ -64,10 +64,7 @@ jobjectArray GetFeatureList(JNIEnv *env,jobject context){
     jobjectArray ret;
     const char *features[]={
         OBFUSCATE("Category_Buff Efek"),
-        OBFUSCATE("1_Toggle_Buff Satu Tim (local)"),
-        OBFUSCATE("2_Toggle_Buff Diri Sendiri (receive)"),
-        OBFUSCATE("3_Spinner_Pilih Efek_11 DefenseUp,12 SpeedUp,13 EvasionUp,14 CriticalUp,15 ???,33 HP Regen,34 Cooldown Halve,35 Revive Once,37 ???,42 CP Regen,68 ???,69 ???,88 Damage Nullification"),
-        OBFUSCATE("4_SeekBar_Level Efek_0_5"),
+        OBFUSCATE("1_Toggle_Buff Satu Tim"),
     };
     int Total_Feature=(sizeof features/sizeof features[0]);
     ret=(jobjectArray)env->NewObjectArray(Total_Feature,env->FindClass(OBFUSCATE("java/lang/String")),env->NewStringUTF(""));
