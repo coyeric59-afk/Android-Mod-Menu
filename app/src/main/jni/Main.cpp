@@ -51,7 +51,7 @@ static void* hook_GetN17SkillParam(void* thiz){
     return param;
 }
 
-void Changes(JNIEnv *env,jclass clazz,jobject obj,jint featNum,jstring featName,jint value,jboolean boolean,jstring str){
+void Changes(JNIEnv *env,jclass clazz,jobject obj,jint featNum,jstring featName,jint value,jlong Lvalue,jboolean boolean,jstring str){
     switch(featNum){
         case 1: buffTim=boolean; break;
         case 2: buffDiri=boolean; break;
