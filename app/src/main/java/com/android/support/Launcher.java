@@ -54,15 +54,16 @@ public class Launcher extends Service {
         sv.addView(isi);
         panel.addView(sv);
         String[] fitur=daftarFitur();
+        int nomor=0;
         for(int idx=0;idx<fitur.length;idx++){
             String f=fitur[idx];
             if(f==null) continue;
-            int num=idx;
             String sisa=f;
             int us=f.indexOf('_');
             if(us>0){
-                try{ num=Integer.parseInt(f.substring(0,us)); sisa=f.substring(us+1); }catch(Exception e){}
+                try{ Integer.parseInt(f.substring(0,us)); sisa=f.substring(us+1); }catch(Exception e){}
             }
+            int num=sisa.startsWith("Category_")?-1:nomor++;
             final int fnum=num;
             if(sisa.startsWith("Category_")){
                 TextView t=new TextView(this);
