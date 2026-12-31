@@ -3,6 +3,7 @@
 #include <dlfcn.h>
 #include <cstring>
 #include <string>
+#include <map>
 #include <pthread.h>
 #include <android/log.h>
 #include <unistd.h>
@@ -11,16 +12,10 @@
 #include "Includes/obfuscate.h"
 #include "Menu/Menu.hpp"
 #include "Menu/Jni.hpp"
+#include "Includes/Utils.hpp"
 #include "Includes/Macros.h"
 
 
-static bool isLibraryLoaded(const char* name){
-    FILE* f=fopen("/proc/self/maps","r");
-    if(!f) return false;
-    char line[512]; bool found=false;
-    while(fgets(line,sizeof(line),f)){ if(strstr(line,name)){found=true;break;} }
-    fclose(f); return found;
-}
 
 // ===== data dari dump.cs =====
 // N17ActiveSkillLevelParam: id 0x10, change_status 0x40, change_status_level 0x48,
@@ -84,7 +79,7 @@ void *hack_thread(void*){
     while(!isLibraryLoaded(OBFUSCATE("libil2cpp.so"))) sleep(1);
     void* handle=dlopen(OBFUSCATE("libil2cpp.so"),RTLD_NOW);
     il2cpp_string_new=(il2cpp_string_new_t)dlsym(handle,OBFUSCATE("il2cpp_string_new"));
-    HOOK(OBFUSCATE("libil2cpp.so"),RVA_GetN17SkillParam,hook_GetN17SkillParam,orig_GetN17SkillParam);
+    HOOK(OBFUSCATE("libil2cpp.so"),"0x2C213C4",hook_GetN17SkillParam,orig_GetN17SkillParam);
     LOGI(OBFUSCATE("hook GetN17SkillParam ok, string_new=%p"),(void*)il2cpp_string_new);
     return nullptr;
 }
