@@ -21,6 +21,7 @@
 bool aktifEfek=false;
 int jalurEfek=0; //0 musuh,1 tim
 int waktuEfek=0;
+int skillTarget=10181;
 bool pilihMusuh[23]={};
 bool pilihTim[32]={};
 const int ID_MUSUH[]={0,1,2,3,4,5,6,7,8,9,19,26,27,28,29,30,31,65,66,73,74,78,86};
@@ -34,6 +35,7 @@ jobjectArray GetFeatureList(JNIEnv *env, jobject context) {
             OBFUSCATE("Category_Tambah Efek"),
             OBFUSCATE("Toggle_Aktifkan Tambah Efek"),
             OBFUSCATE("Spinner_Jalur_Ke Musuh (Debuff),Ke Tim (Buff)"),
+            OBFUSCATE("Input_Skill Target ID"),
             OBFUSCATE("Category_Debuff Musuh"),
             OBFUSCATE("Toggle_0 Confusion"),
             OBFUSCATE("Toggle_1 Paralysis"),
@@ -107,7 +109,7 @@ static il2cpp_string_new_t il2cpp_string_new=nullptr;
 void* (*old_GetN17SkillParam)(void* thiz);
 void* GetN17SkillParam(void* thiz){
     void* param=old_GetN17SkillParam(thiz);
-    if(param && il2cpp_string_new && aktifEfek){
+    if(param && il2cpp_string_new && aktifEfek && *(int*)((char*)param+0x10)==skillTarget){
         std::string efek,lvl;
         const int* ids = jalurEfek==0?ID_MUSUH:ID_TIM;
         const int* lvls = jalurEfek==0?LVL_MUSUH:LVL_TIM;
@@ -118,11 +120,11 @@ void* GetN17SkillParam(void* thiz){
             efek+=std::to_string(ids[i]); lvl+=std::to_string(lvls[i]);
         }
         if(!efek.empty()){
-            // sama kayak script GG: efek +0x30, level +0x38, saklar +0xA0/+0xA4
-            *(void**)((char*)param+0x30)=il2cpp_string_new(efek.c_str());
-            *(void**)((char*)param+0x38)=il2cpp_string_new(lvl.c_str());
-            *(int*)((char*)param+0xA0)= jalurEfek==1?1:2;
-            *(int*)((char*)param+0xA4)= jalurEfek==1?2:1;
+            // script GG: aT=id(+0x10), efek aT+0x30=param+0x40 change_status, level +0x48, saklar aT+0xA0=param+0xB0 skill_target, +0xB4 effect_type
+            *(void**)((char*)param+0x40)=il2cpp_string_new(efek.c_str());
+            *(void**)((char*)param+0x48)=il2cpp_string_new(lvl.c_str());
+            *(int*)((char*)param+0xB0)= jalurEfek==1?1:2;
+            *(int*)((char*)param+0xB4)= jalurEfek==1?2:1;
             LOGI(OBFUSCATE("jalur %d efek %s lvl %s"),jalurEfek,efek.c_str(),lvl.c_str());
         }
     }
@@ -133,9 +135,10 @@ void Changes(JNIEnv *env, jclass clazz, jobject obj, jint featNum, jstring featN
     // TANPA restore: matiin toggle tidak mengembalikan apa pun
     if(featNum==0) aktifEfek=boolean;
     else if(featNum==1) jalurEfek=value;
-    else if(featNum>=2 && featNum<2+23) pilihMusuh[featNum-2]=boolean;
-    else if(featNum>=2+23 && featNum<2+23+32) pilihTim[featNum-2-23]=boolean;
-    else if(featNum==2+23+32) waktuEfek=value;
+    else if(featNum==2){ if(text){ const char* s=env->GetStringUTFChars(text,nullptr); if(s){ skillTarget=atoi(s); env->ReleaseStringUTFChars(text,s);} } }
+    else if(featNum>=3 && featNum<3+23) pilihMusuh[featNum-3]=boolean;
+    else if(featNum>=3+23 && featNum<3+23+32) pilihTim[featNum-3-23]=boolean;
+    else if(featNum==3+23+32) waktuEfek=value;
 }
 
 void hack_thread() {
