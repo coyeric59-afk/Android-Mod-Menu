@@ -5,12 +5,22 @@
 #include <string>
 #include <pthread.h>
 #include <android/log.h>
+#include <unistd.h>
+#include <cstdio>
 #include "Includes/Logger.h"
 #include "Includes/obfuscate.h"
-#include "Includes/Utils.h"
 #include "Menu/Menu.h"
 #include "Menu/Jni.hpp"
 #include "Includes/Macros.h"
+
+
+static bool isLibraryLoaded(const char* name){
+    FILE* f=fopen("/proc/self/maps","r");
+    if(!f) return false;
+    char line[512]; bool found=false;
+    while(fgets(line,sizeof(line),f)){ if(strstr(line,name)){found=true;break;} }
+    fclose(f); return found;
+}
 
 // ===== data dari dump.cs =====
 // N17ActiveSkillLevelParam: id 0x10, change_status 0x40, change_status_level 0x48,
